@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صفحة طلبات واتساب لمحلك — رفيق</title>
+<meta name="description" content="صفحة لمحلك الصغير عليها منتجاتك وأسعارك، والعميل يطلب بزرار واحد — الطلب يوصلك على واتساب مكتوب جاهز. ٥٠٠ جنيه، تسليم في يوم.">
+<meta name="theme-color" content="#2A1C12">
+<meta property="og:title" content="صفحة طلبات واتساب لمحلك — رفيق">
+<meta property="og:description" content="منتجاتك وصورك وأسعارك في صفحة واحدة، وزرار واحد يبعت الطلب على واتساب المحل. ٥٠٠ جنيه، تسليم في يوم.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFFBF4;--ink:#2A1C12;--muted:#7A6A5C;--amber:#D98324;--line:#EFE3D3;--wa:#25D366;--shadow:0 10px 30px rgba(42,28,18,.09)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Cairo',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;background:var(--cream);color:var(--ink);line-height:1.65;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+.brand{display:flex;align-items:center;gap:9px;padding:16px 0 6px}
+.brand .m{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#E8A33D,#C2751A);color:#fff;font-weight:900;display:grid;place-items:center;font-size:19px;box-shadow:0 4px 12px rgba(217,131,36,.3)}
+.brand b{font-size:17px;font-weight:900}
+.brand span{font-size:11.5px;color:var(--muted);display:block;line-height:1.2}
+.hero{padding:18px 0 8px}
+.eyebrow{display:inline-block;background:#FBEEDC;color:#9A5E12;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;margin-bottom:12px}
+h1{font-size:30px;line-height:1.32;margin:0 0 12px;font-weight:900;letter-spacing:-.4px}
+h1 em{font-style:normal;background:linear-gradient(180deg,transparent 62%,#FAD79E 62%);padding:0 2px}
+.lead{font-size:15.5px;color:#54453A;margin:0 0 20px}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:14px 20px;font-size:15px;font-weight:900;border:0;cursor:pointer;font-family:inherit}
+.btn.wa{background:var(--wa);color:#fff;box-shadow:0 8px 20px rgba(37,211,102,.3);flex:1;min-width:200px}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);flex:1;min-width:160px}
+.btn:active{transform:scale(.99)}
+.hero-note{font-size:12px;color:var(--muted);margin-top:10px}
+.shot{margin:22px 0 8px;display:flex;justify-content:center}
+.phone{width:min(300px,78vw);border-radius:34px;padding:9px;background:#20150D;box-shadow:0 24px 60px rgba(42,28,18,.28)}
+.phone img{border-radius:26px}
+h2{font-size:21px;margin:34px 0 14px;font-weight:900;letter-spacing:-.2px}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.list li{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);display:flex;gap:11px;align-items:flex-start;font-size:14px}
+.list .ic{flex:0 0 auto;width:26px;height:26px;border-radius:9px;background:#FBEEDC;color:#9A5E12;display:grid;place-items:center;font-size:14px;font-weight:900;margin-top:2px}
+.price-card{background:#2A1C12;color:#FFF7EC;border-radius:22px;padding:24px 20px;margin-top:8px;text-align:center;box-shadow:0 18px 40px rgba(42,28,18,.22)}
+.price-card .num{font-size:44px;font-weight:900;line-height:1;letter-spacing:-1px}
+.price-card .num small{font-size:17px;font-weight:700;margin-inline-start:6px}
+.price-card .sub{font-size:13.5px;opacity:.85;margin-top:8px}
+.price-card .pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;margin-top:14px}
+.steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;background:#fff;border-radius:16px;padding:14px 16px 14px 16px;box-shadow:var(--shadow);font-size:14px;position:relative;padding-inline-start:52px}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center}
+.faq{display:grid;gap:9px}
+details{background:#fff;border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+summary{font-weight:800;font-size:14px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:left;font-weight:900;color:var(--amber)}
+details[open] summary::after{content:"−"}
+details p{margin:8px 0 0;font-size:13.5px;color:#54453A}
+.final{margin:34px 0 10px;background:#fff;border-radius:22px;padding:22px 18px;box-shadow:var(--shadow);text-align:center}
+.final h3{margin:0 0 6px;font-size:19px;font-weight:900}
+.final p{margin:0 0 16px;font-size:13.5px;color:var(--muted)}
+.final .num{font-size:16px;font-weight:900;margin-top:12px;direction:ltr;letter-spacing:.5px}
+footer{padding:26px 0 34px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.8}
+footer b{color:#8A6A44}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="m">ر</div>
+    <div><b>رفيق</b><span>صفحات طلبات واتساب للمحلات الصغيرة</span></div>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">للمخابز والسوبر ماركت ومحلات الحلويات والبقالة</div>
+    <h1>محلك يبقى ليه صفحة عليها منتجاته وأسعاره، والعميل <em>يطلب بزرار واحد</em> — والطلب يوصلك على واتساب.</h1>
+    <p class="lead">العميل بيفتح اللينك، يختار اللي عايزه، ويدوس «اطلب على واتساب». بيوصلك الطلب مكتوب: الأصناف والكميات والمجموع، واسم العميل وعنوانه لو طلب توصيل. من غير تطبيق، ومن غير اشتراك شهري.</p>
+    <div class="cta-row">
+      <a class="btn wa" href="https://wa.me/201213913507?text=%D8%A3%D9%87%D9%84%D8%A7%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%B5%D9%81%D8%AD%D8%A9%20%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%84%D9%85%D8%AD%D9%84%D9%8A">اعملها لمحلي على واتساب</a>
+      <a class="btn ghost" href="demo/">شوف نموذج شغال</a>
+    </div>
+    <div class="hero-note">النموذج اللي في اللينك ده لمخبز تجريبي — صفحة محلك بتتعمل بنفس الشكل، باسمك وصورك وأسعارك.</div>
+  </section>
+
+  <div class="shot"><div class="phone"><img src="phone.png" alt="نموذج صفحة الطلبات على الموبايل"></div></div>
+
+  <h2>إيه اللي بتاخده</h2>
+  <ul class="list">
+    <li><span class="ic">١</span><div><b>صفحة باسم محلك</b> — فيها منتجاتك وصورك وأسعارك، وشكل نضيف بيفتح على الموبايل.</div></li>
+    <li><span class="ic">٢</span><div><b>زرار «اطلب على واتساب»</b> — الطلب بيوصلك جاهز مكتوب: كل صنف وكميته، والمجموع، والاسم والعنوان.</div></li>
+    <li><span class="ic">٣</span><div><b>لينك واحد</b> — تحطه في بايو إنستجرام، أو صفحة الفيسبوك، أو على جوجل ماب، أو تبعته لأي حد على واتساب.</div></li>
+    <li><span class="ic">٤</span><div><b>من غير تطبيق</b> — العميل بيفتح اللينك ويطلب على طول، مفيش حاجة تتنزّل ولا حساب يتعمل.</div></li>
+    <li><span class="ic">٥</span><div><b>تعديل الأسعار</b> — تبعتلي التغيير على واتساب وأنا بحدّثه، أول تعديل مجانًا.</div></li>
+  </ul>
+
+  <h2>السعر</h2>
+  <div class="price-card">
+    <div class="num">٥٠٠ <small>جنيه</small></div>
+    <div class="sub">مرة واحدة — مفيش اشتراك شهري ولا عمولة على الطلبات.</div>
+    <div class="pill">التسليم في يوم واحد</div>
+  </div>
+
+  <h2>بتتعمل إزاي</h2>
+  <ol class="steps">
+    <li>تبعتلي صور منتجاتك وأسعارها على واتساب — من ١٥ لـ٣٠ صنف كفاية للبداية.</li>
+    <li>أعملك الصفحة وأبعتهالك في يوم واحد تشوفها زي ما هي.</li>
+    <li>لو عايز تعديل بعدّله، وبعد ما توافق تدفع وتاخد اللينك بتاع محلك جاهز تنشره.</li>
+  </ol>
+
+  <h2>أسئلة بتتكرر</h2>
+  <div class="faq">
+    <details><summary>بدفع قبل ما أشوفها؟</summary><p>لأ. تشوف الصفحة الأول، ولو عجبتك تدفع وتاخد اللينك. مفيش دفع قبل ما تشوف شغلك جاهز.</p></details>
+    <details><summary>الطلبات بتروح فين؟</summary><p>على واتساب المحل نفسه — على الرقم اللي تحدده. مفيش حد تاني بيشوف الطلبات، ومفيش صفحة وسيطة.</p></details>
+    <details><summary>أقدر أغير المنتجات بعدين؟</summary><p>أيوه، تبعتلي التغيير على واتساب. أول تعديل مجانًا، والتعديلات اللي بعده بسيطة.</p></details>
+    <details><summary>محتاج كمبيوتر؟</summary><p>لأ. كل حاجة بتتم على واتساب، وصفحة محلك بتشتغل على أي موبايل.</p></details>
+  </div>
+
+  <div class="final">
+    <h3>جاهز تبدأ؟</h3>
+    <p>ابعتلي كلمة «صفحة» على واتساب وأنا أرد عليك في نفس اليوم.</p>
+    <a class="btn wa" href="https://wa.me/201213913507?text=%D8%B5%D9%81%D8%AD%D8%A9" style="width:100%">كلمني على واتساب</a>
+    <div class="num">01213913507</div>
+  </div>
+
+  <footer>
+    <div><b>رفيق</b> · صفحات طلبات واتساب للمحلات الصغيرة</div>
+    <div>الأسعار بالجنيه المصري · صور المنتجات في النموذج من Wikimedia Commons بترخيص حر</div>
+  </footer>
+</div>
+</body>
+</html>
