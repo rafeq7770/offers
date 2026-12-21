@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>صفحة طلبات واتساب لمحلك — رفيق</title>
-<meta name="description" content="صفحة لمحلك الصغير عليها منتجاتك وأسعارك، والعميل يطلب بزرار واحد — الطلب يوصلك على واتساب مكتوب جاهز. ٥٠٠ جنيه، تسليم في يوم.">
+<meta name="description" content="صفحة لمحلك الصغير عليها منتجاتك وأسعارك، والعميل يطلب بزرار واحد — الطلب يوصلك على واتساب مكتوب جاهز. ١٥٠٠ جنيه، تسليم في يوم.">
 <meta name="theme-color" content="#2A1C12">
 <meta property="og:title" content="صفحة طلبات واتساب لمحلك — رفيق">
-<meta property="og:description" content="منتجاتك وصورك وأسعارك في صفحة واحدة، وزرار واحد يبعت الطلب على واتساب المحل. ٥٠٠ جنيه، تسليم في يوم.">
+<meta property="og:description" content="منتجاتك وصورك وأسعارك في صفحة واحدة، وزرار واحد يبعت الطلب على واتساب المحل. ١٥٠٠ جنيه، تسليم في يوم.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -46,6 +46,10 @@ h2{font-size:21px;margin:34px 0 14px;font-weight:900;letter-spacing:-.2px}
 .price-card .num small{font-size:17px;font-weight:700;margin-inline-start:6px}
 .price-card .sub{font-size:13.5px;opacity:.85;margin-top:8px}
 .price-card .pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;margin-top:14px}
+.price-card .pkg{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);text-align:center}
+.price-card .pkg-top{font-size:13.5px;opacity:.9}
+.price-card .pkg-top b{font-size:20px;font-weight:900;margin-inline-start:6px;color:#FFC978}
+.price-card .pkg-sub{font-size:12.5px;opacity:.8;margin-top:3px}
 .steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .steps li{counter-increment:s;background:#fff;border-radius:16px;padding:14px 16px 14px 16px;box-shadow:var(--shadow);font-size:14px;position:relative;padding-inline-start:52px}
 .steps li::before{content:counter(s);position:absolute;inset-inline-start:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center}
@@ -96,9 +100,13 @@ footer b{color:#8A6A44}
 
   <h2>السعر</h2>
   <div class="price-card">
-    <div class="num">٥٠٠ <small>جنيه</small></div>
+    <div class="num">١٥٠٠ <small>جنيه</small></div>
     <div class="sub">مرة واحدة — مفيش اشتراك شهري ولا عمولة على الطلبات.</div>
     <div class="pill">التسليم في يوم واحد</div>
+    <div class="pkg">
+      <div class="pkg-top">الباقة الكبيرة <b>٢٥٠٠ جنيه</b></div>
+      <div class="pkg-sub">تصوير المنتجات + تجهيز المنيو والكلام.</div>
+    </div>
   </div>
 
   <h2>بتتعمل إزاي</h2>
