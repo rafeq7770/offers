@@ -179,13 +179,20 @@ table.led td.n{font-weight:700;white-space:nowrap}
 .shopswitch button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 6px;
   font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
 .shopswitch button.on{border-color:var(--brand);color:var(--brand-dark);background:var(--brand-soft)}
-.payform{display:flex;gap:8px;margin-top:10px}
-.payform input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;
+.payform{display:flex;gap:8px;margin-top:10px}.payform input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;
   font-size:15px;text-align:center;background:#fbfdfc}
 .shopcard{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-top:12px}
 .shopcard .line{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
 .shopcard .line b{font-weight:800}
 .shopcard .acts{display:flex;gap:8px;margin-top:12px}
+
+/* item entry form */
+.form{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
+.form input{border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px;
+  background:#fbfdfc;color:var(--ink);width:100%}
+.form2{display:flex;gap:8px}
+.form2 label{flex:1;min-width:0}
 
 </style>
 </head>
@@ -212,14 +219,14 @@ table.led td.n{font-weight:700;white-space:nowrap}
   /* ---------- بيانات العرض ---------- */
 
   var ITEMS = [
-    { id: 'oil1',   name: 'زيت عافية ١ لتر',            unit: 'زجاجة', stock: 48 },
-    { id: 'sugar',  name: 'سكر ١ كجم',                   unit: 'كيس',   stock: 120 },
-    { id: 'rice',   name: 'أرز مصري ١ كجم',              unit: 'كيس',   stock: 60 },
-    { id: 'pasta',  name: 'مكرونة ٤٠٠ جم',               unit: 'كيس',   stock: 90 },
-    { id: 'tea',    name: 'شاي العروسة ١٠٠ فتلة',        unit: 'علبة',  stock: 30 },
-    { id: 'milk',   name: 'لبن بودرة ٤٠٠ جم',            unit: 'علبة',  stock: 24 },
-    { id: 'sauce',  name: 'صلصة ٣٢٠ جم',                 unit: 'علبة',  stock: 72 },
-    { id: 'ghee',   name: 'سمن ٧٠٠ جم',                  unit: 'علبة',  stock: 18 }
+    { id: 'oil1',   name: 'زيت عافية ١ لتر',            unit: 'زجاجة', stock: 48,  cost: 62,   price: 76,   shipDays: 12 },
+    { id: 'sugar',  name: 'سكر ١ كجم',                   unit: 'كيس',   stock: 120, cost: 27,   price: 33.5, shipDays: 9 },
+    { id: 'rice',   name: 'أرز مصري ١ كجم',              unit: 'كيس',   stock: 60,  cost: 33,   price: 40,   shipDays: 15 },
+    { id: 'pasta',  name: 'مكرونة ٤٠٠ جم',               unit: 'كيس',   stock: 90,  cost: 14.5, price: 18.5, shipDays: 22 },
+    { id: 'tea',    name: 'شاي العروسة ١٠٠ فتلة',        unit: 'علبة',  stock: 30,  cost: 78,   price: 94,   shipDays: 6 },
+    { id: 'milk',   name: 'لبن بودرة ٤٠٠ جم',            unit: 'علبة',  stock: 24,  cost: 112,  price: 130,  shipDays: 30 },
+    { id: 'sauce',  name: 'صلصة ٣٢٠ جم',                 unit: 'علبة',  stock: 72,  cost: 11,   price: 14,   shipDays: 11 },
+    { id: 'ghee',   name: 'سمن ٧٠٠ جم',                  unit: 'علبة',  stock: 18,  cost: 98,   price: 116,  shipDays: 5 }
   ];
 
   var SHOPS = [
@@ -238,18 +245,23 @@ table.led td.n{font-weight:700;white-space:nowrap}
     var day = 86400000;
     var o1lines = mkLines('amana', [['oil1', 10], ['sugar', 20], ['tea', 2]]);
     var o2lines = mkLines('nour', [['rice', 6], ['sauce', 12]]);
+    var sold = {};
+    o1lines.concat(o2lines).forEach(function (l) { sold[l.itemId] = (sold[l.itemId] || 0) + l.qty; });
     return {
       v: 1,
       rev: 0,
       at: now,
-      items: ITEMS.map(function (i) { return { id: i.id, name: i.name, unit: i.unit, stock: i.stock }; }),
+      items: ITEMS.map(function (i) {
+        return { id: i.id, name: i.name, unit: i.unit, stock: i.stock - (sold[i.id] || 0),
+                 cost: i.cost, price: i.price, ship: now - i.shipDays * day };
+      }),
       shops: SHOPS.map(function (s) { return { id: s.id, name: s.name, area: s.area, prices: s.prices }; }),
       orders: [
-        { id: 'o-seed-1', shopId: 'amana', lines: o1lines, total: total(o1lines), status: 'delivered',
+        { id: 'o-seed-1', shopId: 'amana', lines: o1lines, total: total(o1lines), status: 'delivered', pay: 'credit',
           at: now - 4 * day, confirmedAt: now - 4 * day, deliveredAt: now - 3 * day,
           confirmedNote: 'المخزون نزل 32 وحدة • حساب سوبر ماركت الأمانة زاد 1,618 ج.م',
           stepNote: 'اتسلّم — الطلب خلص' },
-        { id: 'o-seed-2', shopId: 'nour', lines: o2lines, total: total(o2lines), status: 'delivered',
+        { id: 'o-seed-2', shopId: 'nour', lines: o2lines, total: total(o2lines), status: 'delivered', pay: 'cash',
           at: now - 2 * day, confirmedAt: now - 2 * day, deliveredAt: now - day,
           confirmedNote: 'المخزون نزل 18 وحدة • حساب بقالة النور زاد 432 ج.م',
           stepNote: 'اتسلّم — الطلب خلص' }
@@ -405,13 +417,23 @@ table.led td.n{font-weight:700;white-space:nowrap}
       return typeof p === 'number' ? p : 0;
     },
     balance: function (shopId) {
-      var due = (state.orders || []).filter(function (o) {
+      var done = (state.orders || []).filter(function (o) {
         return o.shopId === shopId && o.status !== 'new';
-      }).reduce(function (s, o) { return s + o.total; }, 0);
-      var paid = (state.payments || []).filter(function (p) {
+      });
+      var cashSales = round2(done.filter(function (o) { return o.pay === 'cash'; })
+        .reduce(function (s, o) { return s + o.total; }, 0));
+      var creditSales = round2(done.filter(function (o) { return o.pay !== 'cash'; })
+        .reduce(function (s, o) { return s + o.total; }, 0));
+      var payRecs = round2((state.payments || []).filter(function (p) {
         return p.shopId === shopId;
-      }).reduce(function (s, p) { return s + p.amount; }, 0);
-      return { due: round2(due), paid: round2(paid), left: round2(due - paid) };
+      }).reduce(function (s, p) { return s + p.amount; }, 0));
+      return {
+        sales: round2(cashSales + creditSales),
+        cash: cashSales,
+        credit: creditSales,
+        paid: round2(cashSales + payRecs),
+        left: round2(creditSales - payRecs)
+      };
     }
   };
 
@@ -447,6 +469,7 @@ table.led td.n{font-weight:700;white-space:nowrap}
   var cart = {};
   var sentOrder = null;
   var tab = 'orders';
+  var payMode = 'credit';
   var known = {};
   var firstSync = true;
 
@@ -517,6 +540,10 @@ table.led td.n{font-weight:700;white-space:nowrap}
       return '<button data-shop="' + s.id + '" class="' + (s.id === shopId ? 'on' : '') + '">' + esc(s.name) + '</button>';
     }).join('') + '</div>';
 
+    html += '<div class="shopswitch" style="margin-top:6px">' +
+      '<button data-paymode="credit" class="' + (payMode === 'credit' ? 'on' : '') + '">على الحساب (آجل)</button>' +
+      '<button data-paymode="cash" class="' + (payMode === 'cash' ? 'on' : '') + '">دفع كاش</button></div>';
+
     html += '<div class="card" style="padding-top:6px">' + st.items.map(function (it) {
       var price = Store.priceOf(shop, it.id);
       var q = cart[it.id] || 0;
@@ -542,6 +569,9 @@ table.led td.n{font-weight:700;white-space:nowrap}
         history.replaceState(null, '', '?v=shop&shop=' + shopId);
         renderShop();
       };
+    });
+    Array.prototype.forEach.call(elApp.querySelectorAll('[data-paymode]'), function (b) {
+      b.onclick = function () { payMode = b.getAttribute('data-paymode'); renderShop(); };
     });
     Array.prototype.forEach.call(elApp.querySelectorAll('.step button'), function (b) {
       b.onclick = function () {
@@ -576,6 +606,7 @@ table.led td.n{font-weight:700;white-space:nowrap}
       lines: lines,
       total: Math.round(total * 100) / 100,
       status: 'new',
+      pay: payMode,
       at: Date.now()
     };
     Store.commit(function (s) { s.orders.unshift(order); });
@@ -597,7 +628,8 @@ table.led td.n{font-weight:700;white-space:nowrap}
         '<h2>الطلب وصل لأولاد توفيق</h2>' +
         '<p>هو دلوقتي على موبايل صاحب المخزن — أول ما يعتمده، المخزون ينزل والحساب يزيد لوحده.</p>' +
         '<div class="summary">' + rows +
-          '<div class="l"><span>الإجمالي</span><span>' + fmtMoney(o.total) + '</span></div></div>' +
+          '<div class="l"><span>الإجمالي</span><span>' + fmtMoney(o.total) + '</span></div>' +
+          '<div class="l"><span>الدفع</span><span>' + (o.pay === 'cash' ? 'كاش' : 'على الحساب (آجل)') + '</span></div></div>' +
         '<button class="btn block" id="again">اطلب حاجة تانية</button>' +
       '</div></div>';
     document.getElementById('again').onclick = function () { sentOrder = null; renderShop(); window.scrollTo(0, 0); };
@@ -635,6 +667,8 @@ table.led td.n{font-weight:700;white-space:nowrap}
     Array.prototype.forEach.call(elApp.querySelectorAll('[data-pay]'), function (b) {
       b.onclick = function () { showPayForm(b.getAttribute('data-pay')); };
     });
+    var addBtn = document.getElementById('addItemBtn');
+    if (addBtn) addBtn.onclick = showItemForm;
 
     st.orders.forEach(function (o) {
       if (o.status === 'new' && !known[o.id] && !firstSync) {
@@ -663,7 +697,7 @@ table.led td.n{font-weight:700;white-space:nowrap}
       return '<div class="order ' + (isNew ? '' : 'confirmed') + '">' +
         '<div class="top"><span class="shop">' + esc(shopName(o.shopId)) + '</span>' +
         '<span class="badge ' + (isNew ? 'new' : 'ok') + '">' + label + '</span></div>' +
-        '<div class="time">' + fmtWhen(o.at) + '</div>' +
+        '<div class="time">' + fmtWhen(o.at) + ' · ' + (o.pay === 'cash' ? 'كاش' : 'آجل') + '</div>' +
         '<ul>' + lines + '</ul>' + foot + '</div>';
     }).join('');
   }
@@ -726,8 +760,18 @@ table.led td.n{font-weight:700;white-space:nowrap}
     });
     var rows = st.items.map(function (it) {
       var q = units[it.id] || 0;
-      return { name: it.name, qty: q, stock: it.stock };
+      var p = 0;
+      done.forEach(function (o) {
+        o.lines.forEach(function (l) {
+          if (l.itemId === it.id && typeof it.cost === 'number') p += l.qty * (l.price - it.cost);
+        });
+      });
+      return { name: it.name, qty: q, stock: it.stock, profit: Math.round(p * 100) / 100 };
     }).sort(function (a, b) { return b.qty - a.qty; });
+    var profit = Math.round(rows.reduce(function (s, r) { return s + r.profit; }, 0) * 100) / 100;
+    var stockValue = Math.round(st.items.reduce(function (s, it) {
+      return s + (typeof it.cost === 'number' ? it.stock * it.cost : 0);
+    }, 0) * 100) / 100;
     var top = rows.filter(function (r) { return r.qty > 0; }).slice(0, 5);
     var dead = rows.filter(function (r) { return r.qty === 0; });
     var debts = st.shops.map(function (s) {
@@ -735,9 +779,10 @@ table.led td.n{font-weight:700;white-space:nowrap}
     }).filter(function (d) { return d.left > 0.5; });
 
     var topHtml = top.length
-      ? '<table class="led"><thead><tr><th>الصنف</th><th>اتباع</th><th>المخزون</th></tr></thead><tbody>' +
+      ? '<table class="led"><thead><tr><th>الصنف</th><th>اتباع</th><th>ربح</th></tr></thead><tbody>' +
         top.map(function (r) {
-          return '<tr><td>' + esc(r.name) + '</td><td class="n">' + r.qty + ' وحدة</td><td class="n">' + r.stock + '</td></tr>';
+          return '<tr><td>' + esc(r.name) + '</td><td class="n">' + r.qty + ' وحدة</td>' +
+            '<td class="n" style="color:var(--ok)">' + fmtMoney(r.profit) + '</td></tr>';
         }).join('') + '</tbody></table>'
       : '<div class="empty">مفيش مبيعات لسه.</div>';
 
@@ -753,8 +798,8 @@ table.led td.n{font-weight:700;white-space:nowrap}
 
     return '<div class="kpis">' +
         '<div class="kpi"><div class="k">المبيعات</div><div class="v">' + fmtMoney(sales) + '</div></div>' +
-        '<div class="kpi"><div class="k">طلبات متأكدة</div><div class="v">' + done.length + '</div></div>' +
-        '<div class="kpi due"><div class="k">ديون العملاء</div><div class="v">' + fmtMoney(debts.reduce(function (s, d) { return s + d.left; }, 0)) + '</div></div>' +
+        '<div class="kpi"><div class="k">الربح</div><div class="v" style="color:var(--ok)">' + fmtMoney(profit) + '</div></div>' +
+        '<div class="kpi due"><div class="k">قيمة المخزون</div><div class="v">' + fmtMoney(stockValue) + '</div></div>' +
       '</div>' +
       '<div class="section-lbl">أفضل الأصناف</div>' +
       '<div class="card" style="padding-top:8px;padding-bottom:8px">' + topHtml + '</div>' +
@@ -764,16 +809,89 @@ table.led td.n{font-weight:700;white-space:nowrap}
       '<div class="card" style="padding-top:8px;padding-bottom:8px">' + debtHtml + '</div>';
   }
 
+  function daysIn(it) {
+    if (!it.ship) return null;
+    return Math.max(0, Math.floor((Date.now() - it.ship) / 86400000));
+  }
+
+  function fmtDay(ts) {
+    try {
+      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }).format(new Date(ts));
+    } catch (e) { return new Date(ts).toLocaleDateString(); }
+  }
+
   function itemsHtml(st) {
-    return '<div class="card" style="padding-top:6px">' + st.items.map(function (it) {
+    var rows = st.items.map(function (it) {
       var cls = it.stock <= 0 ? 'out' : (it.stock <= 10 ? 'low' : '');
       var tag = it.stock <= 0 ? 'خلص' : (it.stock <= 10 ? 'قرب يخلص' : 'متاح');
-      return '<div class="item"><div class="info"><div class="nm">' + esc(it.name) + '</div>' +
-        '<div class="meta"><span>' + esc(it.unit) + '</span></div></div>' +
+      var l1 = [];
+      if (typeof it.cost === 'number') l1.push('شراء ' + fmtMoney(it.cost));
+      if (typeof it.price === 'number') l1.push('بيع ' + fmtMoney(it.price));
+      if (typeof it.cost === 'number' && typeof it.price === 'number') {
+        l1.push('<span class="stocktag">ربح ' + fmtMoney(it.price - it.cost) + '</span>');
+      }
+      var l2 = [];
+      if (it.ship) l2.push('شحنة ' + fmtDay(it.ship));
+      var d = daysIn(it);
+      if (d !== null) l2.push('قعد ' + d + ' يوم');
+      return '<div class="item"><div class="info">' +
+        '<div class="nm">' + esc(it.name) + '</div>' +
+        (l1.length ? '<div class="meta">' + l1.join(' • ') + '</div>' : '') +
+        (l2.length ? '<div class="meta">' + l2.join(' • ') + '</div>' : '') +
+        '</div>' +
         '<div style="text-align:left"><div style="font-weight:800;font-size:17px">' + it.stock + '</div>' +
         '<span class="stocktag ' + cls + '">' + tag + '</span></div></div>';
-    }).join('') + '</div>' +
-      '<div class="foot-note">المخزون بينزل لوحده مع كل طلب بتأكده.</div>';
+    }).join('');
+
+    return '<div class="card" style="padding-top:10px;padding-bottom:10px">' +
+        '<button class="btn ghost sm block" id="addItemBtn">＋ صنف جديد</button>' +
+        '<div id="itemForm"></div>' +
+      '</div>' +
+      '<div class="card" style="padding-top:6px">' + rows + '</div>' +
+      '<div class="foot-note">المخزون بينزل لوحده مع كل طلب بتأكده. الربح = سعر البيع − سعر الشراء.</div>';
+  }
+
+  function showItemForm() {
+    var box = document.getElementById('itemForm');
+    if (!box) return;
+    var iso = new Date().toISOString().slice(0, 10);
+    box.innerHTML =
+      '<div class="form">' +
+      '<label>اسم الصنف<input id="f-name" type="text" placeholder="مثال: جبنة رومي ٢٥٠ جم"></label>' +
+      '<div class="form2">' +
+        '<label>الوحدة<input id="f-unit" type="text" placeholder="علبة"></label>' +
+        '<label>الكمية<input id="f-qty" type="number" inputmode="numeric" placeholder="0"></label>' +
+      '</div>' +
+      '<div class="form2">' +
+        '<label>سعر الشراء<input id="f-cost" type="number" inputmode="decimal" placeholder="0"></label>' +
+        '<label>سعر البيع<input id="f-price" type="number" inputmode="decimal" placeholder="0"></label>' +
+      '</div>' +
+      '<label>تاريخ الشحنة<input id="f-ship" type="date" value="' + iso + '"></label>' +
+      '<button class="btn block" id="f-save">حفظ الصنف</button>' +
+      '</div>';
+    document.getElementById('f-save').onclick = saveItem;
+  }
+
+  function saveItem() {
+    var name = (document.getElementById('f-name').value || '').trim();
+    var unit = (document.getElementById('f-unit').value || '').trim() || 'وحدة';
+    var qty = parseFloat(document.getElementById('f-qty').value) || 0;
+    var cost = parseFloat(document.getElementById('f-cost').value);
+    var price = parseFloat(document.getElementById('f-price').value);
+    var shipVal = document.getElementById('f-ship').value;
+    if (!name) { toast('اكتب اسم الصنف'); return; }
+    if (!(price > 0)) { toast('اكتب سعر بيع صحيح'); return; }
+    var id = 'i-' + Date.now().toString(36);
+    var ship = shipVal ? new Date(shipVal + 'T09:00:00').getTime() : Date.now();
+    Store.commit(function (s) {
+      s.items.unshift({
+        id: id, name: name, unit: unit, stock: qty,
+        cost: isNaN(cost) ? null : cost, price: price, ship: ship
+      });
+      s.shops.forEach(function (sh) { sh.prices[id] = price; });
+    });
+    toast('اتضاف: ' + name);
+    renderOwner();
   }
 
   function accountsHtml(st) {
@@ -783,7 +901,8 @@ table.led td.n{font-weight:700;white-space:nowrap}
         '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
         '<span style="font-weight:800">' + esc(s.name) + '</span>' +
         '<span style="font-size:12px;color:var(--muted)">' + esc(s.area || '') + '</span></div>' +
-        '<div class="line"><span>إجمالي الطلبات</span><b>' + fmtMoney(b.due) + '</b></div>' +
+        '<div class="line"><span>إجمالي الطلبات</span><b>' + fmtMoney(b.sales) + '</b></div>' +
+        '<div class="line"><span>منها كاش / آجل</span><b>' + fmtMoney(b.cash) + ' / ' + fmtMoney(b.credit) + '</b></div>' +
         '<div class="line"><span>المدفوع</span><b style="color:var(--ok)">' + fmtMoney(b.paid) + '</b></div>' +
         '<div class="line"><span>الباقي عليه</span><b style="color:var(--warn)">' + fmtMoney(b.left) + '</b></div>' +
         '<div class="acts">' +
@@ -818,11 +937,11 @@ table.led td.n{font-weight:700;white-space:nowrap}
     var orders = st.orders.filter(function (o) { return o.shopId === shopId; })
       .sort(function (a, b2) { return b2.at - a.at; });
     var ordersHtml = orders.length
-      ? '<table class="led"><thead><tr><th>التاريخ</th><th>الكمية</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
+      ? '<table class="led"><thead><tr><th>التاريخ</th><th>النوع</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
         orders.map(function (o) {
           var units = o.lines.reduce(function (s, l) { return s + l.qty; }, 0);
           var state = statusLabel(o.status);
-          return '<tr><td class="n">' + fmtWhen(o.at) + '</td><td>' + units + ' وحدة</td>' +
+          return '<tr><td class="n">' + fmtWhen(o.at) + '</td><td>' + (o.pay === 'cash' ? 'كاش' : 'آجل') + '</td>' +
             '<td class="n">' + fmtMoney(o.total) + '</td>' +
             '<td style="color:' + (o.status === 'new' ? 'var(--warn)' : 'var(--ok)') + '">' + state + '</td></tr>';
         }).join('') + '</tbody></table>'
@@ -841,10 +960,11 @@ table.led td.n{font-weight:700;white-space:nowrap}
     elAction.style.display = 'none';
     elApp.innerHTML =
       '<div class="kpis">' +
-        '<div class="kpi"><div class="k">إجمالي الطلبات</div><div class="v">' + fmtMoney(b.due) + '</div></div>' +
+        '<div class="kpi"><div class="k">إجمالي المبيعات</div><div class="v">' + fmtMoney(b.sales) + '</div></div>' +
         '<div class="kpi paid"><div class="k">المدفوع</div><div class="v">' + fmtMoney(b.paid) + '</div></div>' +
         '<div class="kpi due"><div class="k">الباقي</div><div class="v">' + fmtMoney(b.left) + '</div></div>' +
       '</div>' +
+      '<div class="foot-note" style="margin-top:8px">منها كاش ' + fmtMoney(b.cash) + ' • آجل ' + fmtMoney(b.credit) + '</div>' +
       '<div class="section-lbl">الطلبات</div>' +
       '<div class="card" style="padding-top:8px;padding-bottom:8px">' + ordersHtml + '</div>' +
       '<div class="section-lbl">الدفعات</div>' +
