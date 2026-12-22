@@ -122,8 +122,8 @@ a{color:var(--brand);text-decoration:none}
 /* tabs */
 .tabs{display:flex;gap:6px;background:#fff;border-radius:14px;padding:6px;margin-top:14px;
   box-shadow:var(--shadow);position:sticky;top:0;z-index:15}
-.tabs button{flex:1;border:0;background:transparent;font-family:inherit;font-weight:700;font-size:14px;
-  color:var(--muted);padding:11px 6px;border-radius:10px;cursor:pointer}
+.tabs button{flex:1;border:0;background:transparent;font-family:inherit;font-weight:700;font-size:13px;
+  color:var(--muted);padding:11px 4px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .tabs button.on{background:var(--brand);color:#fff}
 
 /* orders */
@@ -402,7 +402,7 @@ table.led td.n{font-weight:700;white-space:nowrap}
     },
     balance: function (shopId) {
       var due = (state.orders || []).filter(function (o) {
-        return o.shopId === shopId && o.status === 'confirmed';
+        return o.shopId === shopId && o.status !== 'new';
       }).reduce(function (s, o) { return s + o.total; }, 0);
       var paid = (state.payments || []).filter(function (p) {
         return p.shopId === shopId;
@@ -611,11 +611,13 @@ table.led td.n{font-weight:700;white-space:nowrap}
       '<button data-tab="orders" class="' + (tab === 'orders' ? 'on' : '') + '">الطلبات' + (news.length ? ' (' + news.length + ')' : '') + '</button>' +
       '<button data-tab="items" class="' + (tab === 'items' ? 'on' : '') + '">المخزون</button>' +
       '<button data-tab="accounts" class="' + (tab === 'accounts' ? 'on' : '') + '">الحسابات</button>' +
+      '<button data-tab="reports" class="' + (tab === 'reports' ? 'on' : '') + '">التقارير</button>' +
       '</div>';
 
     var body = '';
     if (tab === 'orders') body = ordersHtml(st);
     else if (tab === 'items') body = itemsHtml(st);
+    else if (tab === 'reports') body = reportsHtml(st);
     else body = accountsHtml(st);
 
     elApp.innerHTML = tabsHtml + body;
@@ -623,8 +625,8 @@ table.led td.n{font-weight:700;white-space:nowrap}
     Array.prototype.forEach.call(elApp.querySelectorAll('[data-tab]'), function (b) {
       b.onclick = function () { tab = b.getAttribute('data-tab'); renderOwner(); };
     });
-    Array.prototype.forEach.call(elApp.querySelectorAll('[data-confirm]'), function (b) {
-      b.onclick = function () { confirmOrder(b.getAttribute('data-confirm')); };
+    Array.prototype.forEach.call(elApp.querySelectorAll('[data-advance]'), function (b) {
+      b.onclick = function () { advanceOrder(b.getAttribute('data-advance')); };
     });
     Array.prototype.forEach.call(elApp.querySelectorAll('[data-pay]'), function (b) {
       b.onclick = function () { showPayForm(b.getAttribute('data-pay')); };
@@ -648,38 +650,114 @@ table.led td.n{font-weight:700;white-space:nowrap}
         return '<li><span>' + esc(l.name) + ' × ' + l.qty + '</span><span>' + fmtMoney(l.qty * l.price) + '</span></li>';
       }).join('');
       var isNew = o.status === 'new';
-      var foot = isNew
-        ? '<div class="foot"><span class="amount">' + fmtMoney(o.total) + '</span>' +
-          '<button class="btn sm" data-confirm="' + o.id + '">تأكيد الطلب</button></div>'
-        : '<div class="foot"><span class="amount">' + fmtMoney(o.total) + '</span>' +
-          '<span class="badge ok">تم التأكيد</span></div>' +
-          '<div class="note">' + esc(o.confirmedNote || 'اتأكد — المخزون نزل والحساب زاد') + '</div>';
+      var label = statusLabel(o.status);
+      var next = { new: 'تأكيد الطلب', confirmed: 'تم التجهيز', prepared: 'تم التسليم' }[o.status];
+      var note = isNew ? '' : ((o.confirmedNote || 'اتأكد — المخزون نزل والحساب زاد') + (o.stepNote ? ' • ' + o.stepNote : ''));
+      var foot = '<div class="foot"><span class="amount">' + fmtMoney(o.total) + '</span>' +
+        (next ? '<button class="btn sm" data-advance="' + o.id + '">' + next + '</button>' : '') + '</div>' +
+        (note ? '<div class="note">' + esc(note) + '</div>' : '');
       return '<div class="order ' + (isNew ? '' : 'confirmed') + '">' +
         '<div class="top"><span class="shop">' + esc(shopName(o.shopId)) + '</span>' +
-        (isNew ? '<span class="badge new">طلب جديد</span>' : '') + '</div>' +
+        '<span class="badge ' + (isNew ? 'new' : 'ok') + '">' + label + '</span></div>' +
         '<div class="time">' + fmtWhen(o.at) + '</div>' +
         '<ul>' + lines + '</ul>' + foot + '</div>';
     }).join('');
   }
 
-  function confirmOrder(id) {
+  function statusLabel(s) {
+    return { new: 'طلب جديد', confirmed: 'اتأكد', prepared: 'في التجهيز', delivered: 'اتسلّم' }[s] || s;
+  }
+
+  function advanceOrder(id) {
     var o = Store.get().orders.filter(function (x) { return x.id === id; })[0];
-    if (!o || o.status !== 'new') return;
-    var units = o.lines.reduce(function (s, l) { return s + l.qty; }, 0);
-    var before = Store.balance(o.shopId);
-    var note = 'المخزون نزل ' + units + ' وحدة • حساب ' + shopName(o.shopId) + ' زاد ' +
-      fmtMoney(o.total) + ' (بقى عليه ' + fmtMoney(before.left + o.total) + ')';
-    Store.commit(function (s) {
-      var ord = s.orders.filter(function (x) { return x.id === id; })[0];
-      ord.status = 'confirmed';
-      ord.confirmedAt = Date.now();
-      ord.confirmedNote = note;
-      ord.lines.forEach(function (l) {
-        var it = s.items.filter(function (i) { return i.id === l.itemId; })[0];
-        if (it) it.stock = Math.max(0, it.stock - l.qty);
+    if (!o) return;
+
+    if (o.status === 'new') {
+      var units = o.lines.reduce(function (s, l) { return s + l.qty; }, 0);
+      var before = Store.balance(o.shopId);
+      var note = 'المخزون نزل ' + units + ' وحدة • حساب ' + shopName(o.shopId) + ' زاد ' +
+        fmtMoney(o.total) + ' (بقى عليه ' + fmtMoney(before.left + o.total) + ')';
+      Store.commit(function (s) {
+        var ord = s.orders.filter(function (x) { return x.id === id; })[0];
+        ord.status = 'confirmed';
+        ord.confirmedAt = Date.now();
+        ord.confirmedNote = note;
+        ord.lines.forEach(function (l) {
+          var it = s.items.filter(function (i) { return i.id === l.itemId; })[0];
+          if (it) it.stock = Math.max(0, it.stock - l.qty);
+        });
       });
+      toast('تم تأكيد الطلب — المخزون والحساب اتحدثوا');
+      return;
+    }
+
+    if (o.status === 'confirmed') {
+      Store.commit(function (s) {
+        var ord = s.orders.filter(function (x) { return x.id === id; })[0];
+        ord.status = 'prepared';
+        ord.preparedAt = Date.now();
+        ord.stepNote = 'اتجهّز — جاهز للتسليم';
+      });
+      toast('الطلب بقى جاهز للتسليم');
+      return;
+    }
+
+    if (o.status === 'prepared') {
+      Store.commit(function (s) {
+        var ord = s.orders.filter(function (x) { return x.id === id; })[0];
+        ord.status = 'delivered';
+        ord.deliveredAt = Date.now();
+        ord.stepNote = 'اتسلّم — الطلب خلص';
+      });
+      toast('تم تسليم الطلب');
+    }
+  }
+
+  function reportsHtml(st) {
+    var done = st.orders.filter(function (o) { return o.status !== 'new'; });
+    var sales = done.reduce(function (s, o) { return s + o.total; }, 0);
+    var units = {};
+    done.forEach(function (o) {
+      o.lines.forEach(function (l) { units[l.itemId] = (units[l.itemId] || 0) + l.qty; });
     });
-    toast('تم تأكيد الطلب — المخزون والحساب اتحدثوا');
+    var rows = st.items.map(function (it) {
+      var q = units[it.id] || 0;
+      return { name: it.name, qty: q, stock: it.stock };
+    }).sort(function (a, b) { return b.qty - a.qty; });
+    var top = rows.filter(function (r) { return r.qty > 0; }).slice(0, 5);
+    var dead = rows.filter(function (r) { return r.qty === 0; });
+    var debts = st.shops.map(function (s) {
+      return { name: s.name, left: Store.balance(s.id).left };
+    }).filter(function (d) { return d.left > 0.5; });
+
+    var topHtml = top.length
+      ? '<table class="led"><thead><tr><th>الصنف</th><th>اتباع</th><th>فات فضل</th></tr></thead><tbody>' +
+        top.map(function (r) {
+          return '<tr><td>' + esc(r.name) + '</td><td class="n">' + r.qty + ' وحدة</td><td class="n">' + r.stock + '</td></tr>';
+        }).join('') + '</tbody></table>'
+      : '<div class="empty">مفيش مبيعات لسه.</div>';
+
+    var deadHtml = dead.length
+      ? dead.map(function (r) { return '<span class="stocktag low" style="margin:4px 0 0 4px;display:inline-block">' + esc(r.name) + '</span>'; }).join('')
+      : '<div class="foot-note" style="margin-top:4px">كل الأصناف اتباعت.</div>';
+
+    var debtHtml = debts.length
+      ? '<table class="led"><thead><tr><th>المحل</th><th>عليه</th></tr></thead><tbody>' +
+        debts.map(function (d) { return '<tr><td>' + esc(d.name) + '</td><td class="n" style="color:var(--warn)">' + fmtMoney(d.left) + '</td></tr>'; }).join('') +
+        '</tbody></table>'
+      : '<div class="foot-note" style="margin-top:4px">مفيش ديون.</div>';
+
+    return '<div class="kpis">' +
+        '<div class="kpi"><div class="k">المبيعات</div><div class="v">' + fmtMoney(sales) + '</div></div>' +
+        '<div class="kpi"><div class="k">طلبات متأكدة</div><div class="v">' + done.length + '</div></div>' +
+        '<div class="kpi due"><div class="k">ديون العملاء</div><div class="v">' + fmtMoney(debts.reduce(function (s, d) { return s + d.left; }, 0)) + '</div></div>' +
+      '</div>' +
+      '<div class="section-lbl">أفضل الأصناف</div>' +
+      '<div class="card" style="padding-top:8px;padding-bottom:8px">' + topHtml + '</div>' +
+      '<div class="section-lbl">الراكد (مش اتباع خالص)</div>' +
+      '<div class="card" style="padding-top:10px;padding-bottom:12px">' + deadHtml + '</div>' +
+      '<div class="section-lbl">الديون</div>' +
+      '<div class="card" style="padding-top:8px;padding-bottom:8px">' + debtHtml + '</div>';
   }
 
   function itemsHtml(st) {
@@ -739,10 +817,10 @@ table.led td.n{font-weight:700;white-space:nowrap}
       ? '<table class="led"><thead><tr><th>التاريخ</th><th>الطلب</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
         orders.map(function (o) {
           var units = o.lines.reduce(function (s, l) { return s + l.qty; }, 0);
-          var state = o.status === 'confirmed' ? 'اتأكد' : 'مستني التأكيد';
+          var state = statusLabel(o.status);
           return '<tr><td class="n">' + fmtWhen(o.at) + '</td><td>' + units + ' وحدة</td>' +
             '<td class="n">' + fmtMoney(o.total) + '</td>' +
-            '<td style="color:' + (o.status === 'confirmed' ? 'var(--ok)' : 'var(--warn)') + '">' + state + '</td></tr>';
+            '<td style="color:' + (o.status === 'new' ? 'var(--warn)' : 'var(--ok)') + '">' + state + '</td></tr>';
         }).join('') + '</tbody></table>'
       : '<div class="empty">مفيش طلبات لسه.</div>';
 
